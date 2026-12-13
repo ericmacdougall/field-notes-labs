@@ -113,13 +113,14 @@ const notes = [
   'Empty history. Both start at zero.',
   'The first label earns Ari two points under either rule.',
   'L2 is a separate label, even though the points match L1.',
-  'Only the photo uses the adjustable weight.',
-  'The closing snapshot contains exactly these four IDs.',
+  'The third label brings Ari to six points under both rules.',
+  'Bo’s photo completes the round. Only this action uses the adjustable weight.',
   'P1 is a retry. Counting it again would pay twice for one photo.',
   'L4 arrived late but happened before minute 60. Recompute and flag the difference for review.',
   'P2 happened at minute 60. That is the first minute of the next round.'
 ];
-const types = ['Label','Label','Photo','Label','Repeat','Late','Next round'];
+const types = entries.map(e => e.action === 'photo' ? 'Photo' : 'Label');
+types.splice(4, 3, 'Repeat', 'Late', 'Next round');
 entries.forEach((e, i) => {
   const button = document.createElement('button');
   button.innerHTML = '<code>'+e.id+'</code><span>'+e.user+' · '+e.minute+' min</span><b>'+types[i]+'</b>';
