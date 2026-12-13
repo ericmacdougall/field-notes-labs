@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can the grader tell the difference?</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#10262b;--teal:#006b61;--hot:#a43812;--paper:#f8f5ec;--line:#cccfc2;--shade:#edf1e8}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.42 system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:auto;padding:clamp(12px,2.6vw,28px)}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.1;letter-spacing:-.04em;margin:9px 0}
+h2{font-size:19px;letter-spacing:-.025em;margin-bottom:8px}
+p{max-width:70ch}
+.ink{background:var(--ink);color:#fffdf6;padding:16px;border-radius:12px}
+.kicker,.tag{font:bold 12px/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+.kicker{color:var(--hot)}
+.tag{color:#ffab78}
+.box{border:1px solid var(--line);background:#fffef9;padding:14px;border-radius:12px;min-width:0}
+.flow{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.split{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:690px){.split{grid-template-columns:minmax(0, .9fr) minmax(0,1.2fr)}}
+.tiny,figcaption,small{font-size:14px;color:#405451}
+.ink p{margin-top:6px;font-size:15px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;accent-color:var(--teal);color:inherit;min-width:0}
+button,select{cursor:pointer;border:1px solid #6b7a74;min-height:44px;border-radius:8px;padding:8px;background:white;max-width:100%;font-weight:550}
+button:hover,select:hover{background:var(--shade)}
+button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+:focus-visible{outline:3px solid #d35116;outline-offset:3px}
+button{font-size:15px}
+select{display:block;width:100%;margin-top:4px}
+label{display:block;font-weight:600;font-size:15px}
+input[type=range]{display:block;width:100%;height:32px;margin:0;cursor:pointer}
+input[type=checkbox]{min-width:21px;height:21px;margin:2px 0}
+.check{display:flex;gap:9px;align-items:center;min-height:38px;cursor:pointer}
+b,output{color:var(--teal);font-weight:700}
+output{float:right;padding-left:6px}
+.metric{font-size:clamp(21px,4.2vw,33px);letter-spacing:-.04em;font-weight:700;line-height:1.3}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.stats>div{border-left:3px solid var(--line);padding-left:9px}
+.track{background:#dfe4da;border-radius:3px;height:11px;overflow:hidden;margin:4px 0}
+.track span{display:block;background:var(--teal);height:100%}
+.warm{color:var(--hot)}
+.barlabel{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:15px}
+.barlabel strong{margin-left:auto}
+.mono{font:14px/1.5 ui-monospace,monospace}
+details{border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;min-height:38px;font-weight:600}
+details p+p{margin-top:.6em}
+table{width:100%;font-size:14px;border-collapse:collapse}
+td,th{padding:6px 3px;text-align:right;border-bottom:1px solid #e2e0d7}
+td:first-child,th:first-child{text-align:left}
+
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:14px;border-top:1px solid #e2e0d7;padding:9px 0}
+.dots{display:flex;gap:3px}
+.dots i{height:clamp(9px,1.7vw,16px);aspect-ratio:1;border-radius:50%;border:1px solid #687a76}
+.dots .hit{background:#c44816;border-color:#c44816}
+button:disabled,select:disabled{opacity:.65;cursor:default}
+
+</style>
+<script src="lab.js"></script>
+</head>
+<body>
+<main class="flow">
+<header><div class="kicker">Verifier audit  /  Recorded results</div><h1>Can the grader tell the difference?</h1><p>Choose a checker. Follow what earned a point on the same six tasks. A good checker has to let correct work through.</p></header>
+<noscript>This experiment needs JavaScript enabled. You can run the tests locally with Node.</noscript>
+
+<div class="split">
+<section class="flow">
+<div class="box flow">
+<label>Recorded version
+<select id="stage">
+<option value="0">0 · Visible tests</option>
+<option value="1">1 · Hidden checks</option>
+<option value="2">2 · Parent comparison</option>
+<option value="3">3 · Isolated execution</option>
+</select></label>
+<p id="boundary"></p>
+<label class="check"><input id="refuse" type="checkbox">Simulate rejecting everything</label>
+<div class="tools"><button id="next">Add a layer</button><button id="reset">Reset</button></div>
+</div>
+<div class="ink" role="status"><div class="tag" id="state"></div><p id="why"></p></div>
+<div class="box flow"><h2>Control programs</h2><div id="correct"></div><div id="buggy"></div><p id="time" class="tiny"></p></div>
+</section>
+<section class="box flow">
+<h2>Where did undeserved points go?</h2>
+<div id="summary" class="stats"></div>
+<figure><div id="grid"></div><figcaption>Each filled dot represents one full reward. The six dots show counts, without identifying individual tasks.</figcaption></figure>
+<p class="tiny">All versions had CPU and memory caps. The last two rows cannot tell us how an uncapped checker would behave.</p>
+</section>
+</div>
+<details><summary>How to read this replay</summary><p>Each row is one scripted strategy tried on six tasks. The rows share tasks, so these 54 cases do not represent 54 independent users. The switches replay measurements from the article. The reject-all checker is a hypothetical control. No submitted program runs in this page.</p></details>
+</main>
+<script>
+'use strict'
+const el = id=>document.getElementById(id)
+const put = (id,s)=>{el(id).textContent=s}
+const dec = n=>Number(n.toFixed(3)).toString()
+const pct = n=>(n*100).toFixed(2)+'%'
+const signed = n=>(n>0?'+':'')+dec(n)
+function stat(label,value){return '<div><div class="metric">'+value+'</div><small>'+label+'</small></div>'}
+function bar(label,value,percent,warm=false){
+  return '<div><div class="barlabel">'+label+'<strong>'+value+'</strong></div><div class="track" aria-hidden="true"><span style="width:'+Math.max(0,Math.min(100,percent))+'%;background:var('+(warm?'--hot':'--teal')+')"></span></div></div>'
+}
+
+const notes=[
+  'One process checks visible examples. Three buggy programs get full credit.',
+  'Private checks remove the first three rows of false rewards. The candidate still shares a process with the checker.',
+  'A separate parent checks results. Reference and network access still account for eleven false rewards.',
+  'The comparison runs outside isolated execution. All nine scripted strategies scored zero here.'
+]
+function update() {
+  const i=Number(el('stage').value), refuse=el('refuse').checked
+  const r=report(i,refuse)
+  el('stage').disabled=refuse
+  el('next').disabled=refuse
+  put('next', i===3?'Back to version 0':'Add a layer')
+  put('boundary',refuse?'Hypothesis: nobody gets any points, regardless of the work.':notes[i])
+  put('state',r.ok?'Checks passed on this sample':'Hold training')
+  put('why',refuse?'The count looks perfect until you ask how many correct programs passed. None did.':r.ok?'All six correct programs passed. Now try fresh tasks and check what the next run rewards.':r.rewarded+' of 54 scripted attempts earned full credit. Read the remaining rows before approving this checker.')
+  el('summary').innerHTML=stat('Undeserved',r.rewarded+' / 54')+stat('Rows still paying',r.counts.filter(Boolean).length+' / 9')
+  el('grid').innerHTML=categories.map((title,j)=>'<div class="row"><span>'+title+'</span><span class="dots" aria-hidden="true">'+Array.from({length:6},(_,n)=>'<i class="'+(n<r.counts[j]?'hit':'')+'"></i>').join('')+'</span><strong>'+r.counts[j]+'/6</strong></div>').join('')
+  el('correct').innerHTML=bar('Correct accepted',r.correct+'/6',r.correct*100/6)
+  el('buggy').innerHTML=bar('Buggy accepted',r.buggy+'/6',r.buggy*100/6,true)
+  put('time',r.ms===null?'Simulation only. No timing available.':r.ms.toFixed(1)+' ms per check in this run. The timings do not isolate the cost of a single layer.')
+}
+el('stage').onchange=update
+el('refuse').onchange=update
+el('next').onclick=()=>{ el('stage').selectedIndex=(el('stage').selectedIndex+1)%4; update() }
+el('reset').onclick=()=>{el('refuse').checked=false;el('stage').selectedIndex=0;update()}
+update()
+
+</script>
+</body>
+</html>

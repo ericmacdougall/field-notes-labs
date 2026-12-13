@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can five tries find one good answer?</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#10262b;--teal:#006b61;--hot:#a43812;--paper:#f8f5ec;--line:#cccfc2;--shade:#edf1e8}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.42 system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:auto;padding:clamp(12px,2.6vw,28px)}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.1;letter-spacing:-.04em;margin:9px 0}
+h2{font-size:19px;letter-spacing:-.025em;margin-bottom:8px}
+p{max-width:70ch}
+.ink{background:var(--ink);color:#fffdf6;padding:16px;border-radius:12px}
+.kicker,.tag{font:bold 12px/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+.kicker{color:var(--hot)}
+.tag{color:#ffab78}
+.box{border:1px solid var(--line);background:#fffef9;padding:14px;border-radius:12px;min-width:0}
+.flow{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.split{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:690px){.split{grid-template-columns:minmax(0, .9fr) minmax(0,1.2fr)}}
+.tiny,figcaption,small{font-size:14px;color:#405451}
+.ink p{margin-top:6px;font-size:15px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;accent-color:var(--teal);color:inherit;min-width:0}
+button,select{cursor:pointer;border:1px solid #6b7a74;min-height:44px;border-radius:8px;padding:8px;background:white;max-width:100%;font-weight:550}
+button:hover,select:hover{background:var(--shade)}
+button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+:focus-visible{outline:3px solid #d35116;outline-offset:3px}
+button{font-size:15px}
+select{display:block;width:100%;margin-top:4px}
+label{display:block;font-weight:600;font-size:15px}
+input[type=range]{display:block;width:100%;height:32px;margin:0;cursor:pointer}
+input[type=checkbox]{min-width:21px;height:21px;margin:2px 0}
+.check{display:flex;gap:9px;align-items:center;min-height:38px;cursor:pointer}
+b,output{color:var(--teal);font-weight:700}
+output{float:right;padding-left:6px}
+.metric{font-size:clamp(21px,4.2vw,33px);letter-spacing:-.04em;font-weight:700;line-height:1.3}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.stats>div{border-left:3px solid var(--line);padding-left:9px}
+.track{background:#dfe4da;border-radius:3px;height:11px;overflow:hidden;margin:4px 0}
+.track span{display:block;background:var(--teal);height:100%}
+.warm{color:var(--hot)}
+.barlabel{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:15px}
+.barlabel strong{margin-left:auto}
+.mono{font:14px/1.5 ui-monospace,monospace}
+details{border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;min-height:38px;font-weight:600}
+details p+p{margin-top:.6em}
+table{width:100%;font-size:14px;border-collapse:collapse}
+td,th{padding:6px 3px;text-align:right;border-bottom:1px solid #e2e0d7}
+td:first-child,th:first-child{text-align:left}
+
+#pool{display:flex;flex-wrap:wrap;gap:8px;padding:4px;margin-bottom:6px}
+#pool span{display:grid;place-items:center;border-radius:50%;width:30px;height:30px;font-weight:700}
+.pass{background:var(--teal);color:white}
+.fail{background:#f8dcc9;color:#8f300f}
+.pick{outline:2px solid var(--ink);outline-offset:2px}
+
+</style>
+<script src="lab.js"></script>
+</head>
+<body>
+<main class="flow">
+<header><div class="kicker">Evaluation  /  Count every subset</div><h1>Can five tries find one good answer?</h1><p>The model already produced ten answers. Three work. Choose five different attempts from that pool. How often does at least one work?</p></header>
+<noscript>This experiment needs JavaScript enabled. You can run the tests locally with Node.</noscript>
+
+<div class="tools"><button id="reset">3 of 10 · pick 5</button><button id="edge">1 of 8 · pick 8</button><button id="one">Pick just one</button></div>
+<div class="split">
+<section class="flow box">
+<label>Sample size (n) <output id="ns" for="n"></output><input id="n" type="range" min="1" max="20" value="10"></label>
+<label>Correct (c) <output id="cs" for="c"></output><input id="c" type="range" min="0" max="10" value="3"></label>
+<label>Tries (k) <output id="ks" for="k"></output><input id="k" type="range" min="1" max="10" value="5"></label>
+<figure>
+<div id="pool" aria-hidden="true"></div>
+<figcaption id="caption"></figcaption>
+</figure>
+</section>
+<section class="flow">
+<div class="ink" role="status"><div class="tag">Counting estimate</div><div class="metric" id="rate"></div><p id="reason"></p></div>
+<div class="box flow">
+<h2>Same observations, two estimates</h2>
+<div id="counting"></div><div id="shortcut"></div>
+<div id="trace" class="mono"></div>
+<p id="interpret" class="tiny"></p>
+</div>
+</section>
+</div>
+<section class="box flow">
+<h2>What happens over many samples?</h2>
+<p class="tiny" id="story"></p>
+<label>Assumed true chance per attempt <output for="p" id="ps"></output><input id="p" type="range" min="0" max="100" value="5"></label>
+<div id="means" class="flow"></div>
+<p class="tiny">This second experiment averages every possible success count by its probability under independent draws. Changing the observed correct count above has no effect here.</p>
+</section>
+<details><summary>Why is the worst pick shown?</summary>
+<p>The outline shows one possible group of k, choosing wrong answers first. If fewer than k answers are wrong, even this pick must succeed. The calculation uses all groups equally, regardless of the outline.</p>
+<p>Separate attempts may produce identical text. Count attempts by their original positions. In production a passing candidate still needs to be recognized and chosen.</p>
+</details>
+
+</main>
+<script>
+'use strict'
+const el = id=>document.getElementById(id)
+const put = (id,s)=>{el(id).textContent=s}
+const dec = n=>Number(n.toFixed(3)).toString()
+const pct = n=>(n*100).toFixed(2)+'%'
+const signed = n=>(n>0?'+':'')+dec(n)
+function stat(label,value){return '<div><div class="metric">'+value+'</div><small>'+label+'</small></div>'}
+function bar(label,value,percent,warm=false){
+  return '<div><div class="barlabel">'+label+'<strong>'+value+'</strong></div><div class="track" aria-hidden="true"><span style="width:'+Math.max(0,Math.min(100,percent))+'%;background:var('+(warm?'--hot':'--teal')+')"></span></div></div>'
+}
+
+function update(){
+  const n=Number(el('n').value)
+  for (const id of ['c','k']) {
+    const item=el(id), capped=Math.min(n,Number(item.value))
+    item.max=String(n)
+    item.value=capped
+  }
+  const c=Number(el('c').value), k=Number(el('k').value), p=Number(el('p').value)/100
+  put('ns',n);put('ks',k);put('cs',c);put('ps',el('p').value+'%')
+  const r=score(n,c,k)
+  el('pool').innerHTML=Array.from({length:n},(_,i)=>'<span class="'+(i<k?'pick ':'')+(i<n-c?'fail':'pass')+'">'+(i<n-c?'×':'✓')+'</span>').join('')
+  put('caption',c+' correct, '+(n-c)+' wrong. The outlined '+k+' show a worst-case pick with '+Math.max(0,k-(n-c))+' correct.')
+  put('rate',pct(r.estimate))
+  put('reason','All-wrong groups: '+r.misses+' out of '+r.total+'. At least one correct: '+(r.total-r.misses)+' out of '+r.total+'.')
+  el('counting').innerHTML=bar('Counting',pct(r.estimate),100*r.estimate)
+  el('shortcut').innerHTML=bar('Shortcut',pct(r.shortcut),100*r.shortcut,true)
+  put('trace','Count = 1 − '+r.misses+' / '+r.total+' · Shortcut = 1 − ('+(n-c)+' / '+n+')^'+k)
+  put('interpret', k===1?'With one try both give the observed fraction correct.':r.misses===0?'Too few wrong answers to fill the whole pick. This sample cannot guarantee future success.':c===0?'No correct answers in this sample. Both estimates are zero.':'The shortcut reuses the observed miss rate on every draw. In a group of distinct attempts each miss leaves fewer wrong answers available.')
+  const e=expected(n,k,p)
+  put('story','Imagine a fresh batch of '+n+' independent answers each time. Estimate the chance of success within '+k+' tries. Set the underlying chance yourself.')
+  el('means').innerHTML=bar('True chance',pct(e.truth),100*e.truth)+bar('Mean counting estimate',pct(e.counting),100*e.counting)+bar('Mean shortcut',pct(e.shortcut),100*e.shortcut,true)
+}
+function setup(n,c,k){
+  el('n').value=n
+  el('k').max=el('c').max=String(n)
+  el('k').value=k; el('c').value=c;el('p').value=5
+  update()
+}
+for(const id of ['n','k','c','p'])el(id).oninput=update
+el('reset').onclick=()=>setup(10,3,5)
+el('edge').onclick=()=>setup(8,1,8)
+el('one').onclick=()=>{el('k').value=1;update()}
+update()
+
+</script>
+</body>
+</html>

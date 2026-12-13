@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which check should stop the release?</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#10262b;--teal:#006b61;--hot:#a43812;--paper:#f8f5ec;--line:#cccfc2;--shade:#edf1e8}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.42 system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:980px;margin:auto;padding:clamp(12px,2.6vw,28px)}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.1;letter-spacing:-.04em;margin:9px 0}
+h2{font-size:19px;letter-spacing:-.025em;margin-bottom:8px}
+p{max-width:70ch}
+.ink{background:var(--ink);color:#fffdf6;padding:16px;border-radius:12px}
+.kicker,.tag{font:bold 12px/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+.kicker{color:var(--hot)}
+.tag{color:#ffab78}
+.box{border:1px solid var(--line);background:#fffef9;padding:14px;border-radius:12px;min-width:0}
+.flow{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.split{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:690px){.split{grid-template-columns:minmax(0, .9fr) minmax(0,1.2fr)}}
+.tiny,figcaption,small{font-size:14px;color:#405451}
+.ink p{margin-top:6px;font-size:15px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select,input{font:inherit;accent-color:var(--teal);color:inherit;min-width:0}
+button,select{cursor:pointer;border:1px solid #6b7a74;min-height:44px;border-radius:8px;padding:8px;background:white;max-width:100%;font-weight:550}
+button:hover,select:hover{background:var(--shade)}
+button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+:focus-visible{outline:3px solid #d35116;outline-offset:3px}
+button{font-size:15px}
+select{display:block;width:100%;margin-top:4px}
+label{display:block;font-weight:600;font-size:15px}
+input[type=range]{display:block;width:100%;height:32px;margin:0;cursor:pointer}
+input[type=checkbox]{min-width:21px;height:21px;margin:2px 0}
+.check{display:flex;gap:9px;align-items:center;min-height:38px;cursor:pointer}
+b,output{color:var(--teal);font-weight:700}
+output{float:right;padding-left:6px}
+.metric{font-size:clamp(21px,4.2vw,33px);letter-spacing:-.04em;font-weight:700;line-height:1.3}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.stats>div{border-left:3px solid var(--line);padding-left:9px}
+.track{background:#dfe4da;border-radius:3px;height:11px;overflow:hidden;margin:4px 0}
+.track span{display:block;background:var(--teal);height:100%}
+.warm{color:var(--hot)}
+.barlabel{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:15px}
+.barlabel strong{margin-left:auto}
+.mono{font:14px/1.5 ui-monospace,monospace}
+details{border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;min-height:38px;font-weight:600}
+details p+p{margin-top:.6em}
+table{width:100%;font-size:14px;border-collapse:collapse}
+td,th{padding:6px 3px;text-align:right;border-bottom:1px solid #e2e0d7}
+td:first-child,th:first-child{text-align:left}
+
+ol{padding:0;margin:6px 0}
+li{list-style:none;display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+#plot{height:32px;position:relative;background:#edf1e8;margin-bottom:-9px}
+#plot::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:2px dashed #50635e}
+#plot i{position:absolute;top:12px;height:8px;border-radius:4px}
+#plot b{position:absolute;top:7px;height:18px;width:18px;transform:translateX(-50%);background:var(--ink);border:2px solid white;border-radius:50%}
+
+</style>
+<script src="lab.js"></script>
+</head>
+<body>
+<main class="flow">
+<header><div class="kicker">Release rehearsal  /  Synthetic data</div><h1>Which check should stop the release?</h1><p>You are testing a support model. More tickets pass on average, but a refund error can cost someone money. Change the evidence and find the first gate that should stop the team.</p></header>
+<noscript>This experiment needs JavaScript enabled. You can run the tests locally with Node.</noscript>
+
+<div class="split">
+<section class="box flow">
+<h2>Evidence for this candidate</h2>
+<label class="check"><input id="frame" type="checkbox">Team agreed on a success metric</label>
+<label class="check"><input id="build" type="checkbox">Grader passed good and bad controls</label>
+<label>Baseline passes <output for="mixed" id="m"></output>
+<input id="mixed" type="range" min="0" max="8"></label>
+<label>Pilot results across five seeds
+<select id="run"><option value="steady">Steady gain</option><option value="noisy">Noisy gain</option></select></label>
+<label class="check"><input id="scale" type="checkbox">Stable at target throughput</label>
+<label>Refunds correct <output for="after" id="n"></output>
+<input id="after" type="range" min="0" max="20"></label>
+<p class="tiny">Separate 20-case refund check. The old model got 19. A drop of up to five percentage points is allowed in this example.</p>
+<button id="reset">Restore starting evidence</button>
+</section>
+<section class="flow">
+<div class="ink" role="status"><div id="state" class="tag"></div><p id="why"></p></div>
+<div class="box">
+<h2>Release path</h2>
+<ol id="gates"></ol>
+<p id="slice" class="tiny"></p>
+</div>
+</section>
+</div>
+<figure class="box flow">
+<h2>One score difference per seed</h2>
+<p class="tiny">Both versions answer the same 100 held-out tickets for each seed. A seed controls random choices. The chart shows changes in percentage points.</p>
+<div id="plot" aria-hidden="true"><i></i><b></b></div>
+<div class="barlabel"><span>−12</span><span>0</span><span>+12</span></div>
+<figcaption id="ci"></figcaption>
+<table><thead><tr><th>Seed</th><th>Old</th><th>New</th><th>Gain</th></tr></thead><tbody id="pairs"></tbody></table>
+</figure>
+<details><summary>What can this example establish?</summary>
+<p>The interval is a two-sided 95% Student t interval across five independent seed pairs under a roughly normal difference model. Its uncertainty covers seeds on these tasks only. A fixed five-seed demo provides a fragile estimate.</p>
+<p>One baseline group, a throughput checkbox and one protected slice are teaching shortcuts. An actual release needs representative data, independent reviews, operational limits, monitoring and rollback.</p></details>
+
+</main>
+<script>
+'use strict'
+const el = id=>document.getElementById(id)
+const put = (id,s)=>{el(id).textContent=s}
+const dec = n=>Number(n.toFixed(3)).toString()
+const pct = n=>(n*100).toFixed(2)+'%'
+const signed = n=>(n>0?'+':'')+dec(n)
+function stat(label,value){return '<div><div class="metric">'+value+'</div><small>'+label+'</small></div>'}
+function bar(label,value,percent,warm=false){
+  return '<div><div class="barlabel">'+label+'<strong>'+value+'</strong></div><div class="track" aria-hidden="true"><span style="width:'+Math.max(0,Math.min(100,percent))+'%;background:var('+(warm?'--hot':'--teal')+')"></span></div></div>'
+}
+
+const controls=Object.keys(demo)
+function update(){
+  const values=Object.fromEntries(controls.map(id=>[id,el(id).type==='checkbox'?el(id).checked:el(id).type==='range'?Number(el(id).value):el(id).value]))
+  const {result,block,change}=inspect(values)
+  const phases=['Frame','Build','Baseline','Pilot','Scale','Operate']
+  const notes=[
+    'Agree on what makes a ticket correct before tuning the model.',
+    'Repair the grader. Add a regression case for the misgraded answer.',
+    'All eight attempts tied. Check task difficulty and grader behavior on fresh groups.',
+    'The interval includes zero. Check task selection, grader and run variability before scaling.',
+    'Repeat the load test. Check queues, slow requests and whether the policy copies are current.',
+    'The refund drop exceeds the frozen limit. Inspect those errors and add cases before a retry.'
+  ]
+  put('m',values.mixed+' / 8')
+  put('n',values.after+' / 20')
+  put('state',block<0?'Cleared this rehearsal':'Hold at '+phases[block])
+  put('why',block<0?'All six teaching checks pass. Verify the real rollout controls separately.':notes[block])
+  el('gates').innerHTML=phases.map((name,i)=>'<li><span>'+(i+1)+' · '+name+'</span><b class="'+(block===i?'warm':'')+'">'+(block<0||block>i?'Pass':block===i?'Hold':'Waiting')+'</b></li>').join('')
+  put('slice','Refunds changed by '+signed(change)+' points. Floor for this case: 18 out of 20.')
+  el('pairs').innerHTML=runs[values.run].map(([a,b],i)=>'<tr><td>'+(i+1)+'</td><td>'+a+'</td><td>'+b+'</td><td>'+signed(b-a)+'</td></tr>').join('')
+  const toPosition=n=>(n+12)/24*100+'%'
+  const line=el('plot').firstChild, point=line.nextSibling
+  line.style.left=toPosition(result.low)
+  line.style.right=toPosition(-result.high)
+  line.style.background=result.low>0?'var(--teal)':'var(--hot)'
+  point.style.left=toPosition(result.mean)
+  put('ci','Dot = average '+signed(result.mean)+' points. Line = 95% interval from '+signed(result.low)+' to '+signed(result.high)+' points. '+(result.low>0?'Entire interval above zero.':'A zero gain fits these data.'))
+}
+function reset(){
+  for(const id of controls)el(id)[typeof demo[id]==='boolean'?'checked':'value']=demo[id]
+  update()
+}
+for(const id of controls)el(id).oninput=update
+el('reset').onclick=reset
+reset()
+
+</script>
+</body>
+</html>

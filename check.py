@@ -43,6 +43,18 @@ def require(result, status, *patterns):
 
 
 def main():
+    for lab in (
+        "decisions/replay",
+        "decisions/mutations",
+        "decisions/webhooks",
+        "decisions/verifier",
+        "decisions/groups",
+        "decisions/pilot",
+        "decisions/pass-at-k",
+    ):
+        require(run(lab, "node", "--test", "--test-reporter=tap", "lab.test.cjs"), 0,
+                r"^# pass [1-9]\d*$", r"^# fail 0$")
+
     for folder in NODE_LABS:
         require(run(folder, "npm", "test"), 0, r"^# pass [1-9]\d*$", r"^# fail 0$")
     for folder, target, passed, failed in NODE_RED:

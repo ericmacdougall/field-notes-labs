@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who won the round?</title>
+<style>
+*{box-sizing:border-box}
+:root{--dark:#10262b;--muted:#465b5c;--paper:#f8f5ec;--white:#fffef8;--rule:#cfcfc1;--hot:#a13b11;--orange:#f98144;--calm:#006258;--ice:#d3eee4;--blush:#ffe0c9}
+body{margin:0;background:var(--paper);color:var(--dark);font:clamp(15px,1.8vw,17px)/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:1040px;margin:auto;padding:clamp(12px,3.5vw,28px)}
+header,.bar,.pick,.rail,.split,.status,.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.split{justify-content:space-between}
+.eyebrow,.tag,legend,.micro,output{font:bold .78rem/1.3 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+.eyebrow{display:flex;align-items:center;color:var(--hot);gap:7px}
+.eyebrow:before{content:'';width:12px;height:12px;background:var(--orange);transform:rotate(-12deg);box-shadow:4px 4px var(--dark);margin:0 5px 4px 1px}
+h1,h2,h3,p,figure,fieldset{margin:0}
+h1{font-size:clamp(1.75rem,5vw,2.8rem);line-height:1.04;letter-spacing:-.055em;font-weight:720;margin:14px 0 10px;text-wrap:balance}
+h2{font-size:1.15em;line-height:1.2;letter-spacing:-.03em;margin-bottom:8px}
+p{max-width:70ch}
+small,.sub,figcaption{font-size:.9em;color:var(--muted)}
+button,label,.btn,select{font:inherit;font-weight:620}
+button,.btn,select{min-height:42px;border:1px solid var(--dark);padding:8px 12px;border-radius:6px;background:var(--white);color:var(--dark);cursor:pointer}
+button:hover,.btn:hover,select:hover{box-shadow:0 2px var(--dark)}
+button:active,.btn:active{transform:translateY(1px)}
+button:disabled{cursor:default;opacity:.4;box-shadow:none}
+button.primary{background:var(--dark);color:white}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #2173d9;outline-offset:3px}
+label{display:flex;align-items:center;gap:.5em;min-height:38px;cursor:pointer}
+input{margin:0;accent-color:var(--calm)}
+input[type=checkbox]{width:18px;height:18px;flex:none}
+input[type=range]{width:100%;margin:2px 0;height:32px;cursor:pointer}
+.btn:has(:checked){background:var(--ice);color:var(--calm);border-color:var(--calm)}
+#reset{font-size:.86em;min-height:36px;padding:5px 12px}
+fieldset{min-width:0;border:0;padding:0;margin:16px 0}
+legend{padding:0 0 7px;color:var(--muted)}
+.card{padding:clamp(10px,2.4vw,18px);background:var(--white);border:1px solid var(--rule);border-radius:12px;min-width:0}
+.layout{display:grid;gap:12px;align-items:start;margin:14px 0}
+.card>*+*{margin-top:10px}
+.status{padding:14px;background:var(--dark);color:white;border-radius:9px;margin:14px 0;column-gap:18px}
+.status strong{font-size:clamp(1.5em,4vw,2em);letter-spacing:-.05em;color:#96e4d7;line-height:1.1}
+.status strong.warn{color:#ffab77}
+.status p{flex:1 1 180px;font-size:.95em;max-width:none}
+.tag{font-size:.76rem;display:inline-block;padding:4px 8px;border-radius:4px;white-space:nowrap;background:var(--ice);color:var(--calm);letter-spacing:.015em}
+.bad{color:var(--hot);background:var(--blush)}
+.note{border-left:4px solid var(--orange);padding:0 0 0 12px;margin-top:16px}
+details{margin:14px 0 0}
+summary{font-weight:650;cursor:pointer;padding:8px 0}
+code{font:600 .94em/1.5 ui-monospace,monospace;color:var(--calm)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+footer{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px;font-size:.85em;color:var(--muted)}
+@media(min-width:690px){.layout{grid-template-columns:1fr 1fr}}
+@media(max-width:410px){.btn,button{font-size:.9em;padding:8px}.eyebrow{font-size:.69rem}}
+@media(prefers-reduced-motion:no-preference){button,.btn{transition:box-shadow .13s,background-color .13s}}
+#scores{display:grid;gap:14px}
+.board{display:grid;gap:6px}
+.score{display:grid;grid-template-columns:2.1em 1fr 2em;align-items:center;gap:6px}
+.score span{font-size:.93em}
+.score b{text-align:right;font:700 1.02em ui-monospace,monospace}
+.lane{background:#eeeade;height:14px;position:relative;border-radius:2px}
+.lane i{display:block;border-radius:2px;background:var(--calm);height:100%}
+.lane i.bo{background:#cc5426}
+#events{display:grid;gap:3px}
+#events button{text-align:left;display:grid;grid-template-columns:2em 1fr auto;align-items:center;gap:5px;min-height:36px;background:transparent;border-color:transparent;padding:6px 3px;color:var(--muted);border-radius:4px;font-weight:500;font-size:.93em}
+#events button.seen{background:#e4f3ed;color:var(--dark)}
+#events button[aria-current=true]{border-color:var(--calm);font-weight:700}
+#events code{font-size:.92em}
+#events button b{font-size:.82em;text-align:right}
+#back,#next{flex:1}
+.nav{margin:12px 0}
+#weight{width:min(100%,270px)}
+output{font-size:.99rem;color:var(--calm)}
+@media(max-width:410px){#events button{font-size:.91em}}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">Replay lab</div><button type="button" id="reset">Reset</button></header>
+<h1>Who won the round?</h1>
+<noscript>Turn on JavaScript to run this interactive example.</noscript>
+<p>Ari did three labels. Bo supplied a photo. Each label pays two points. What happens when a photo is worth seven instead of five?</p>
+<div class="split">
+<div style="flex:1 1 210px">
+<label for="weight">New photo weight <output for="weight" id="points"></output></label>
+<input id="weight" type="range" value="7" min="1" max="10">
+</div>
+<label><input id="double" type="checkbox">Break duplicate handling</label>
+</div>
+<div id="result" class="status" role="status"></div>
+<div class="layout">
+<section class="card">
+<div class="split"><h2>Arrival log</h2><span class="micro" id="position"></span></div>
+<p class="sub">Select a row to replay up to it. The action minute determines eligibility. We closed the round after entry four.</p>
+<div class="nav"><button id="back">← Back</button><button id="next" class="primary">Next →</button></div>
+<div id="events"></div>
+<p id="detail" class="sub" aria-live="polite"></p>
+</section>
+<section class="card">
+<h2>Same prefix, two rules</h2>
+<div id="scores"></div>
+<p id="review"></p>
+<p class="sub">All bars use a 20-point scale. The reference replay ignores valid repeats. The live view can be deliberately broken.</p>
+</section>
+</div>
+<p class="note"><b>Try a tie.</b> Reset and set the weight to six. Step past the duplicate. Does a label done at minute 58 count if it arrives after the round closes?</p>
+<footer>Invented actions. Minutes 0 through 59 qualify. Recomputing a score opens a review and never pays anyone automatically.</footer>
+</main>
+<script src="lab.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let count = 4;
+const notes = [
+  'Empty history. Both start at zero.',
+  'The first label earns Ari two points under either rule.',
+  'L2 is a separate label, even though the points match L1.',
+  'Only the photo uses the adjustable weight.',
+  'The closing snapshot contains exactly these four IDs.',
+  'P1 is a retry. Counting it again would pay twice for one photo.',
+  'L4 arrived late but happened before minute 60. Recompute and flag the difference for review.',
+  'P2 happened at minute 60. That is the first minute of the next round.'
+];
+const types = ['Label','Label','Photo','Label','Repeat','Late','Next round'];
+entries.forEach((e, i) => {
+  const button = document.createElement('button');
+  button.innerHTML = '<code>'+e.id+'</code><span>'+e.user+' · '+e.minute+' min</span><b>'+types[i]+'</b>';
+  button.onclick = () => {count = i+1; update();};
+  $('events').append(button);
+});
+function board(title, result, flag) {
+  const bars = ['Ari','Bo'].map(user => {
+    const n = result.points[user];
+    return '<div class="score"><span>'+user+'</span><div class="lane"><i class="'+user.toLowerCase()+'" style="width:'+n*5+'%"></i></div><b>'+n+'</b></div>';
+  }).join('');
+  return '<div class="board"><div class="split"><b>'+title+'</b><span class="tag '+(flag ? 'bad' : '')+'">'+(flag ? 'Drift' : result.lead === 'Tie' ? 'Tie' : result.lead+' leads')+'</span></div>'+bars+'</div>';
+}
+function update() {
+  const weight = Number($('weight').value);
+  const r = compare({count, weight, double: $('double').checked});
+  $('points').textContent = weight + (weight === 1 ? ' pt' : ' pts');
+  $('position').textContent = count+' / 7 read';
+  $('back').disabled = count === 0;
+  $('next').disabled = count === entries.length;
+  [...$('events').children].forEach((el, i) => {
+    el.classList.toggle('seen', i < count);
+    el.setAttribute('aria-current', String(i+1 === count));
+  });
+  $('detail').textContent = notes[count];
+  const msg = r.drift ? 'The live view double-counted P1. Rebuild it before trusting a rank.' : r.next.lead === 'Tie' ? 'Both have the same score under the new rule.' : r.next.lead + ' leads under the new rule. Live and replay agree.';
+  $('result').innerHTML = '<strong class="'+(r.drift ? 'warn' : '')+'">'+(r.drift ? 'Drift' : r.next.points.Ari+' : '+r.next.points.Bo)+'</strong><p>'+msg+'</p>';
+  $('scores').innerHTML = board('Original · 5', r.old, false)+board('Replay · '+weight, r.next, false)+board('Live · '+weight, r.live, r.drift);
+  $('review').textContent = (r.review ? 'Review the late change. ' : count < 4 ? 'Round still open. ' : 'No late score change. ') + r.next.duplicates+' repeated, '+r.next.excluded+' outside the round.';
+}
+$('weight').oninput = update;
+$('double').onchange = update;
+$('next').onclick = () => {if(count < entries.length) count++; update();};
+$('back').onclick = () => {if(count) count--; update();};
+$('reset').onclick = () => {count = 4; $('double').checked = false; $('weight').value = '7'; update();};
+update();
+</script>
+</body></html>

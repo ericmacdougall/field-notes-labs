@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What did the receiver miss?</title>
+<style>
+*{box-sizing:border-box}
+:root{--dark:#10262b;--muted:#465b5c;--paper:#f8f5ec;--white:#fffef8;--rule:#cfcfc1;--hot:#a13b11;--orange:#f98144;--calm:#006258;--ice:#d3eee4;--blush:#ffe0c9}
+body{margin:0;background:var(--paper);color:var(--dark);font:clamp(15px,1.8vw,17px)/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:1040px;margin:auto;padding:clamp(12px,3.5vw,28px)}
+header,.bar,.pick,.rail,.split,.status,.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.split{justify-content:space-between}
+.eyebrow,.tag,legend,.micro,output{font:bold .78rem/1.3 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+.eyebrow{display:flex;align-items:center;color:var(--hot);gap:7px}
+.eyebrow:before{content:'';width:12px;height:12px;background:var(--orange);transform:rotate(-12deg);box-shadow:4px 4px var(--dark);margin:0 5px 4px 1px}
+h1,h2,h3,p,figure,fieldset{margin:0}
+h1{font-size:clamp(1.75rem,5vw,2.8rem);line-height:1.04;letter-spacing:-.055em;font-weight:720;margin:14px 0 10px;text-wrap:balance}
+h2{font-size:1.15em;line-height:1.2;letter-spacing:-.03em;margin-bottom:8px}
+p{max-width:70ch}
+small,.sub,figcaption{font-size:.9em;color:var(--muted)}
+button,label,.btn,select{font:inherit;font-weight:620}
+button,.btn,select{min-height:42px;border:1px solid var(--dark);padding:8px 12px;border-radius:6px;background:var(--white);color:var(--dark);cursor:pointer}
+button:hover,.btn:hover,select:hover{box-shadow:0 2px var(--dark)}
+button:active,.btn:active{transform:translateY(1px)}
+button:disabled{cursor:default;opacity:.4;box-shadow:none}
+button.primary{background:var(--dark);color:white}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #2173d9;outline-offset:3px}
+label{display:flex;align-items:center;gap:.5em;min-height:38px;cursor:pointer}
+input{margin:0;accent-color:var(--calm)}
+input[type=checkbox]{width:18px;height:18px;flex:none}
+input[type=range]{width:100%;margin:2px 0;height:32px;cursor:pointer}
+.btn:has(:checked){background:var(--ice);color:var(--calm);border-color:var(--calm)}
+#reset{font-size:.86em;min-height:36px;padding:5px 12px}
+fieldset{min-width:0;border:0;padding:0;margin:16px 0}
+legend{padding:0 0 7px;color:var(--muted)}
+.card{padding:clamp(10px,2.4vw,18px);background:var(--white);border:1px solid var(--rule);border-radius:12px;min-width:0}
+.layout{display:grid;gap:12px;align-items:start;margin:14px 0}
+.card>*+*{margin-top:10px}
+.status{padding:14px;background:var(--dark);color:white;border-radius:9px;margin:14px 0;column-gap:18px}
+.status strong{font-size:clamp(1.5em,4vw,2em);letter-spacing:-.05em;color:#96e4d7;line-height:1.1}
+.status strong.warn{color:#ffab77}
+.status p{flex:1 1 180px;font-size:.95em;max-width:none}
+.tag{font-size:.76rem;display:inline-block;padding:4px 8px;border-radius:4px;white-space:nowrap;background:var(--ice);color:var(--calm);letter-spacing:.015em}
+.bad{color:var(--hot);background:var(--blush)}
+.note{border-left:4px solid var(--orange);padding:0 0 0 12px;margin-top:16px}
+details{margin:14px 0 0}
+summary{font-weight:650;cursor:pointer;padding:8px 0}
+code{font:600 .94em/1.5 ui-monospace,monospace;color:var(--calm)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+footer{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px;font-size:.85em;color:var(--muted)}
+@media(min-width:690px){.layout{grid-template-columns:1fr 1fr}}
+@media(max-width:410px){.btn,button{font-size:.9em;padding:8px}.eyebrow{font-size:.69rem}}
+@media(prefers-reduced-motion:no-preference){button,.btn{transition:box-shadow .13s,background-color .13s}}
+.track{display:grid;grid-template-columns:2.9em 1fr;align-items:center;margin:12px 0;gap:6px}
+.track b{font:700 .92em ui-monospace,monospace}
+.axis{position:relative;height:27px;background:#efece1;border-left:1px solid #979889}
+.axis .attempt{position:absolute;height:15px;background:var(--hot);width:3px;top:6px;border-radius:2px;transform:translateX(-50%)}
+.axis .attempt.yes{background:var(--calm);width:10px;height:10px;top:8px;transform:translateX(-50%) rotate(45deg)}
+.axis .window{position:absolute;height:100%;background:var(--blush);border-right:2px dashed var(--hot);width:66.666%}
+.axis .recovery{position:absolute;height:100%;background:var(--dark);width:1px}
+.axis i{font:500 .78rem/1.1 ui-monospace,monospace;position:absolute;top:7px;font-style:normal}
+.axis.labels{background:transparent;border:none}
+.axis i:last-child{right:0}
+#pages>div{padding:7px 0;border-top:1px solid var(--rule);font-size:.92em}
+#pages span{font-family:ui-monospace,monospace;font-weight:650}
+#size{margin-left:4px;padding:5px 10px;min-height:36px}
+#stored{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#stored .tag{padding:7px 2px;text-align:center}
+.control{flex:1 1 206px}
+.rail{column-gap:22px;align-items:flex-start;margin:13px 0}
+.swatch{display:inline-block;width:.75em;height:.75em;background:var(--calm);transform:rotate(45deg);margin-right:6px}
+output{font-size:1rem;color:var(--calm)}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">Delivery lab</div><button type="button" id="reset">Reset</button></header>
+<h1>What did the receiver miss?</h1>
+<noscript>Turn on JavaScript to run this interactive example.</noscript>
+<p>A client has synced through result 100. Results 101 and 102 finish as its endpoint goes down. Result 103 arrives as soon as it recovers. Can we prove all three were saved?</p>
+<div class="rail">
+<div class="control">
+<div class="split"><label for="outage">Endpoint down</label><output id="duration" for="outage"></output></div>
+<input id="outage" type="range" min="0" max="72" value="52">
+<label><input type="checkbox" id="jitter" checked>Spread retry times</label>
+</div>
+<div class="control">
+<label for="size">Results per page <select id="size"><option>1</option><option selected>2</option><option>3</option></select></label>
+<label><input type="checkbox" id="jump">Skip to highest push</label>
+<label><input type="checkbox" id="crash">Crash before first page commits</label>
+</div>
+</div>
+<div id="result" class="status" role="status"></div>
+<div class="layout">
+<section class="card">
+<h2>Push attempts by hour</h2>
+<p class="sub">Each row is one result. The shaded retry window closes at hour 48. The thin black line marks recovery.</p>
+<div id="timeline"></div>
+<div class="sub"><span class="swatch"></span>Delivered &nbsp; <b style="color:var(--hot)">┃</b> Failed attempt</div>
+<p id="summary"></p>
+<details><summary>Inspect attempt times</summary><div class="sub" id="times"></div></details>
+</section>
+<section class="card">
+<h2>Pull from the saved cursor</h2>
+<p class="sub" id="begin"></p>
+<div id="pages"></div>
+<div id="stored"></div>
+<p id="verdict"></p>
+</section>
+</div>
+<p class="note"><b>Try a failure.</b> At 52 hours, select “Skip to highest push”. Check which IDs disappear. Then clear it and simulate a crash. Which page repeats?</p>
+<footer>Invented delivery times. The log stays available and ordered. Pushes save results by ID. This example completes all pushes before the pull scan.</footer>
+</main>
+<script src="lab.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+function row(s, outage) {
+  const marks = s.times.map(t => '<span class="attempt '+(t >= outage ? 'yes' : '')+'" style="left:'+t/72*100+'%"></span>').join('');
+  return '<div class="track"><b>'+s.id+'</b><div class="axis">'+(s.id === 103 ? '' : '<span class="window"></span>')+'<span class="recovery" style="left:'+outage/72*100+'%"></span>'+marks+'</div></div>';
+}
+function update() {
+  const outage = Number($('outage').value), size = Number($('size').value);
+  const jump = $('jump').checked, jitter = $('jitter').checked, crash = $('crash').checked;
+  const r = simulate({outage, size, jump, jitter, crash});
+  $('duration').textContent = outage + ' h';
+  $('crash').disabled = jump;
+  const lost = r.missing.length;
+  const note = lost ? 'Cursor says 103. The receiver still lacks '+r.missing.join(' and ')+'.' : jump ? 'All pushes happened to arrive. Try a 52-hour outage to see why this is risky.' : 'All three IDs are present. The scan has verified the prefix through 103.';
+  $('result').innerHTML = '<strong class="'+(lost ? 'warn' : '')+'">'+r.saved.length+' / 3 saved</strong><p>'+note+'</p>';
+  $('timeline').setAttribute('aria-hidden','true');
+  $('timeline').innerHTML = r.schedules.concat([{id:103, times:[outage]}]).map(s => row(s, outage)).join('') +
+    '<div class="track"><b>Hour</b><div class="axis labels"><i>0</i><i style="left:30%">24</i><i style="left:63%">48</i><i>72</i></div></div>';
+  $('times').innerHTML = r.schedules.map(s => '<p><b>'+s.id+'</b> · '+s.times.map(h=>Number(h.toFixed(3))).join(', ')+' h</p>').join('')+'<p><b>103</b> · '+outage+' h</p>';
+  const attemptsMade = r.schedules.reduce((sum, s) => sum+s.times.length, 1);
+  $('summary').textContent = attemptsMade+' attempts. Push delivered '+r.pushed.join(', ')+'. '+(jitter ? 'A repeatable pattern staggers the retries.' : 'The two backoff schedules coincide.');
+  $('begin').textContent = 'Read after '+r.start+'. '+(jump ? '103 is the highest ID received.' : '100 is the last verified prefix.');
+  $('pages').innerHTML = r.pages.length ? r.pages.map(p => '<div class="split"><span>'+p.ids.join(' · ')+'</span><b>'+(p.committed ? 'Save → ' : 'Crash → ')+p.cursor+'</b></div>').join('') : '<p>No later page. There is nothing to commit or crash.</p>';
+  $('stored').innerHTML = [101,102,103].map(id => '<span class="tag '+(r.saved.includes(id) ? '' : 'bad')+'">'+id+'<br>'+(r.saved.includes(id) ? 'Saved' : 'Missing')+'</span>').join('');
+  $('verdict').textContent = jump ? 'The scan never looked behind 103.' : r.duplicates+' already stored. Each ID takes one slot, even when push and pull overlap.';
+}
+document.querySelectorAll('input,select').forEach(el => el.oninput = update);
+$('reset').onclick = () => {
+  $('outage').value = 52;
+  $('size').value = 2;
+  $('jitter').checked = true;
+  $('jump').checked = $('crash').checked = false;
+  update();
+};
+update();
+</script>
+</body></html>

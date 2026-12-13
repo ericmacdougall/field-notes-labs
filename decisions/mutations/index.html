@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which test catches the clock?</title>
+<style>
+*{box-sizing:border-box}
+:root{--dark:#10262b;--muted:#465b5c;--paper:#f8f5ec;--white:#fffef8;--rule:#cfcfc1;--hot:#a13b11;--orange:#f98144;--calm:#006258;--ice:#d3eee4;--blush:#ffe0c9}
+body{margin:0;background:var(--paper);color:var(--dark);font:clamp(15px,1.8vw,17px)/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+main{max-width:1040px;margin:auto;padding:clamp(12px,3.5vw,28px)}
+header,.bar,.pick,.rail,.split,.status,.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.split{justify-content:space-between}
+.eyebrow,.tag,legend,.micro,output{font:bold .78rem/1.3 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+.eyebrow{display:flex;align-items:center;color:var(--hot);gap:7px}
+.eyebrow:before{content:'';width:12px;height:12px;background:var(--orange);transform:rotate(-12deg);box-shadow:4px 4px var(--dark);margin:0 5px 4px 1px}
+h1,h2,h3,p,figure,fieldset{margin:0}
+h1{font-size:clamp(1.75rem,5vw,2.8rem);line-height:1.04;letter-spacing:-.055em;font-weight:720;margin:14px 0 10px;text-wrap:balance}
+h2{font-size:1.15em;line-height:1.2;letter-spacing:-.03em;margin-bottom:8px}
+p{max-width:70ch}
+small,.sub,figcaption{font-size:.9em;color:var(--muted)}
+button,label,.btn,select{font:inherit;font-weight:620}
+button,.btn,select{min-height:42px;border:1px solid var(--dark);padding:8px 12px;border-radius:6px;background:var(--white);color:var(--dark);cursor:pointer}
+button:hover,.btn:hover,select:hover{box-shadow:0 2px var(--dark)}
+button:active,.btn:active{transform:translateY(1px)}
+button:disabled{cursor:default;opacity:.4;box-shadow:none}
+button.primary{background:var(--dark);color:white}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #2173d9;outline-offset:3px}
+label{display:flex;align-items:center;gap:.5em;min-height:38px;cursor:pointer}
+input{margin:0;accent-color:var(--calm)}
+input[type=checkbox]{width:18px;height:18px;flex:none}
+input[type=range]{width:100%;margin:2px 0;height:32px;cursor:pointer}
+.btn:has(:checked){background:var(--ice);color:var(--calm);border-color:var(--calm)}
+#reset{font-size:.86em;min-height:36px;padding:5px 12px}
+fieldset{min-width:0;border:0;padding:0;margin:16px 0}
+legend{padding:0 0 7px;color:var(--muted)}
+.card{padding:clamp(10px,2.4vw,18px);background:var(--white);border:1px solid var(--rule);border-radius:12px;min-width:0}
+.layout{display:grid;gap:12px;align-items:start;margin:14px 0}
+.card>*+*{margin-top:10px}
+.status{padding:14px;background:var(--dark);color:white;border-radius:9px;margin:14px 0;column-gap:18px}
+.status strong{font-size:clamp(1.5em,4vw,2em);letter-spacing:-.05em;color:#96e4d7;line-height:1.1}
+.status strong.warn{color:#ffab77}
+.status p{flex:1 1 180px;font-size:.95em;max-width:none}
+.tag{font-size:.76rem;display:inline-block;padding:4px 8px;border-radius:4px;white-space:nowrap;background:var(--ice);color:var(--calm);letter-spacing:.015em}
+.bad{color:var(--hot);background:var(--blush)}
+.note{border-left:4px solid var(--orange);padding:0 0 0 12px;margin-top:16px}
+details{margin:14px 0 0}
+summary{font-weight:650;cursor:pointer;padding:8px 0}
+code{font:600 .94em/1.5 ui-monospace,monospace;color:var(--calm)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+footer{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px;font-size:.85em;color:var(--muted)}
+@media(min-width:690px){.layout{grid-template-columns:1fr 1fr}}
+@media(max-width:410px){.btn,button{font-size:.9em;padding:8px}.eyebrow{font-size:.69rem}}
+@media(prefers-reduced-motion:no-preference){button,.btn{transition:box-shadow .13s,background-color .13s}}
+.row{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--rule);margin:0;font-size:.94em}
+.row b,.row small{display:block}
+.rail>*{flex:1}
+#variant{width:100%;min-width:0;font-size:.9em;padding:8px}
+#outcomes{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:3px}
+#outcomes .tag{font-size:.73em;padding:4px}
+.tick{font-weight:700;margin-bottom:3px}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">Mutation lab</div><button type="button" id="reset">Reset</button></header>
+<h1>Which test catches the clock?</h1>
+<noscript>Turn on JavaScript to run this interactive example.</noscript>
+<p>A warehouse gives one worker permission to ship an order. Its lease ends at tick 100. At 105 the system sees the expiry, then the clock jumps back to 97. Can the old worker ship?</p>
+<fieldset><legend>Choose tests for the merge gate</legend>
+<div class="pick">
+<label class="btn"><input type="checkbox" checked value="fresh">Active</label>
+<label class="btn"><input type="checkbox" checked value="expired">Past due</label>
+<label class="btn"><input type="checkbox" value="rollback">Rollback</label>
+<label class="btn"><input type="checkbox" value="edge">At expiry</label>
+<label class="btn"><input type="checkbox" value="stale">Old token</label>
+<button class="primary" id="all">Run all five</button>
+</div></fieldset>
+<div id="result" class="status" role="status"></div>
+<div class="layout">
+<section class="card">
+<h2>Four ways to break the code</h2>
+<p class="sub">Each broken copy runs separately. A failing assertion catches that change.</p>
+<div id="rows"></div>
+</section>
+<section class="card">
+<h2>Trace the same lease</h2>
+<label for="variant">Inspect one version</label>
+<select id="variant">
+<option value="history">Forget expiry</option>
+<option value="none">Original check</option>
+<option value="deadline">Ignore deadline</option>
+<option value="boundary">Allow equality</option>
+<option value="token">Skip token check</option>
+</select>
+<figure>
+<svg viewBox="0 0 270 108" role="img" aria-label="The lease clock moves from 95 up to 105, then back to 97. The deadline is 100.">
+<path d="M4 53 H266" stroke="#a13b11" stroke-dasharray="4 4"/>
+<text x="6" y="46" fill="#a13b11" font-size="13">100</text>
+<path d="M45 90 L135 16 L225 75" fill="none" stroke="#10262b" stroke-width="3"/>
+<g id="markers"></g>
+</svg>
+<div id="outcomes"></div>
+<figcaption id="explain" aria-live="polite"></figcaption>
+</figure>
+</section>
+</div>
+<p class="note"><b>Predict first.</b> Which check rejects worker 7 while worker 8 still has time left? Try disabling just that check.</p>
+<details><summary>Read the test inputs</summary>
+<p>Active tests 95. Past due tests 105. Rollback tests 95, 105, then 97 on the same grant. At expiry tests 100. Each uses token 8. Old token presents 7 at 95. Each test starts fresh. The trace always shows the three rollback observations, even when that test is off.</p></details>
+<footer>Invented ticks and tokens. This is a single authority in memory. A real write must check the current grant at the protected resource.</footer>
+</main>
+<script src="lab.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const checks = [...document.querySelectorAll('input')];
+function update() {
+  const ids = checks.filter(input => input.checked).map(input => input.value);
+  const run = matrix(ids);
+  const headline = run.base ? run.killed + ' / 4 caught' : ids.length ? 'Baseline failed' : 'No run';
+  const msg = run.base ? 'Original passes ' + ids.length + ' of ' + ids.length + ' selected checks. ' + (run.killed === 4 ? 'All four changes detected. What else could go wrong?' : 'Hold this merge. A changed version still passes.') : ids.length ? 'The original failed. Inspect the selected checks before scoring mutants.' : 'Select a test. An empty suite cannot earn a score.';
+  $('result').innerHTML = '<strong class="'+(run.killed === 4 ? '' : 'warn')+'">'+headline+'</strong><p>'+msg+'</p>';
+  $('rows').replaceChildren();
+  for (const m of run.rows) {
+    const caught = m.failures.length > 0;
+    const list = m.failures.map(key => cases[key].name).join(', ');
+    const state = !run.base ? 'Idle' : caught ? 'Caught' : 'Survived';
+    $('rows').insertAdjacentHTML('beforeend', '<div class="row"><div><b>'+m.name+'</b><small>'+(list || (run.base ? 'No check failed' : 'No checks selected'))+'</small></div><span class="tag '+(caught ? '' : 'bad')+'">'+state+'</span></div>');
+  }
+  trace();
+}
+function trace() {
+  const key = $('variant').value;
+  const result = runCase('rollback', key);
+  $('markers').innerHTML = result.actual.map((allow, i) => '<circle cx="'+[45,135,225][i]+'" cy="'+[90,16,75][i]+'" r="8" stroke="#fffef8" stroke-width="2" fill="'+(allow ? '#006258' : '#a13b11')+'"/>').join('');
+  $('outcomes').innerHTML = result.actual.map((allow, i) => '<div><div class="tick">'+cases.rollback.ticks[i]+'</div><span class="tag '+(allow ? '' : 'bad')+'">'+(allow ? 'Allow' : 'Deny')+'</span></div>').join('');
+  const notes = {
+    history:'At 97 this version allows a second chance. Only the rollback sequence exposes this bug.',
+    deadline:'The deadline is gone. Even 105 gets through.',
+    boundary:'This sequence looks fine. Test tick 100 exactly to expose the extra tick.',
+    token:'This sequence uses the current token. Present worker 7’s old token to see the flaw.',
+    none:'Once the authority observes expiry at 105, the same grant stays expired. The clock correction cannot revive it.'
+  };
+  $('explain').textContent = notes[key];
+}
+function selectTests(n) {
+  checks.forEach((input,i) => input.checked = i < n);
+  update();
+}
+$('reset').onclick = () => { $('variant').value = 'history'; selectTests(2); };
+$('all').onclick = () => selectTests(checks.length);
+$('variant').onchange = trace;
+checks.forEach(input => input.onchange = update);
+update();
+</script>
+</body></html>
