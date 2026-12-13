@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice agent interruption and recovery</title>
+  <link rel="stylesheet" href="../../offline.css">
+  <script defer src="call-experiments.js"></script>
+  <script defer src="after-the-call/control.js"></script>
+  <script defer src="after-the-call/eval.js"></script>
+  <script defer src="playout/explorer.js"></script>
+</head>
+<body>
+<main>
+  <h1>Voice agent interruption and recovery</h1>
+  <p><a href="https://ericmacdougall.com/journal/when-a-caller-interrupts-a-voice-agent/">Read the article</a></p>
+  <nav aria-label="Experiments"><a href="#call-experiments">Call experiments</a> · <a href="#control-ledger">Control ledger</a> · <a href="#release-bench">Release bench</a> · <a href="#playout">Playout lab</a></nav>
+  <noscript>Enable JavaScript to run these local experiments.</noscript>
+  <section id="call-experiments" aria-labelledby="call-experiments-title">
+    <h2 id="call-experiments-title">Call experiments</h2>
+    <call-experiments kind="voice"></call-experiments>
+  </section>
+  <section id="control-ledger" aria-labelledby="control-ledger-title">
+    <h2 id="control-ledger-title">Control ledger</h2>
+    <call-ledger></call-ledger>
+  </section>
+  <section id="release-bench" aria-labelledby="release-bench-title">
+    <h2 id="release-bench-title">Release bench</h2>
+    <release-bench></release-bench>
+  </section>
+  <section id="playout" aria-labelledby="playout-title">
+    <h2 id="playout-title">Playout lab</h2>
+    <playout-lab></playout-lab>
+  </section>
+</main>
+</body>
+</html>

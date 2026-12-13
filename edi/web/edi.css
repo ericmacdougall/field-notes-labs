@@ -1,0 +1,113 @@
+.edi-film-panel,
+.edi-workbench-wrap,
+.edi-chapter-list {
+  margin-block: 2rem;
+  min-width: 0;
+}
+
+.edi-film-panel,
+.edi-workbench-wrap:not(.shell),
+.edi-chapter-list {
+  max-width: 100%;
+}
+
+.edi-film-frame {
+  align-items: center;
+  aspect-ratio: 16 / 9;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  display: grid;
+  justify-items: center;
+  overflow: hidden;
+  width: 100%;
+}
+
+#edi-film {
+  scroll-margin-top: 5rem;
+}
+
+.edi-film-frame button {
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 0.25rem;
+  color: var(--paper);
+  cursor: pointer;
+  font: inherit;
+  margin: 1rem;
+  min-height: 44px;
+  padding: 0.5rem 1.2rem;
+}
+
+.edi-film-frame iframe {
+  border: 0;
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.edi-video-privacy {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.edi-workbench-wrap.shell {
+  margin-inline: auto;
+}
+
+.edi-chapter-list ol {
+  padding-inline-start: 1.4rem;
+}
+
+.edi-chapter-list li {
+  border-bottom: 1px solid var(--line);
+  padding: 0.3rem 0 0.3rem 0.2rem;
+  scroll-margin-top: 5rem;
+}
+
+.edi-chapter-list li > a:first-of-type {
+  display: inline-block;
+  max-width: calc(100% - 4rem);
+  vertical-align: middle;
+}
+
+.edi-time {
+  display: inline-grid;
+  float: right;
+  font-variant-numeric: tabular-nums;
+  min-height: 44px;
+  min-width: 44px;
+  place-items: center;
+}
+
+.edi-chapter-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-block: 1.5rem;
+}
+
+.edi-film-frame button:focus-visible,
+.edi-chapter-list a:focus-visible,
+.edi-chapter-links a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .edi-chapter-list li {
+    min-height: 48px;
+  }
+}
+
+.edi-film-frame:has(button) {
+  background: #11282d url('cover.jpg') center center / cover no-repeat;
+  align-items: end;
+  justify-items: end;
+}
+.edi-film-frame:has(button) button { margin: 1.6%; color: #142026; background: #fff9ed; border: 0; font: 600 clamp(13px,1.3vw,17px) 'DM Sans',sans-serif; box-shadow: 0 1px 8px #0017; }
+.edi-film-frame:has(button) button:hover { background: #fac38d; }
+@media(max-width:680px){
+  .edi-film-frame:has(button) button { font-size: 0; padding: 0; aspect-ratio: 1; margin: 3%; border-radius:50%; width: 48px; }
+  .edi-film-frame:has(button) button::after { content: "▶"; font-size:20px; }
+}

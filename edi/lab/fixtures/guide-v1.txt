@@ -1,0 +1,3 @@
+Implementation guide version v1.
+Scope: purchase order lines.
+Purchase order line units must be EA or CA.

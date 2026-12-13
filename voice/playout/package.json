@@ -1,0 +1,6 @@
+{
+  "name": "last-sample",
+  "private": true,
+  "engines": {"node":">=22.18.0"},
+  "scripts": {"test":"node --test samples.test.cjs","demo":"node write.cjs"}
+}

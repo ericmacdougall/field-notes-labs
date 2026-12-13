@@ -1,0 +1,20 @@
+PACKETS · one 20 ms frame per packet; receiver deadlines from first arrival
+  40 ms buffer: first playout 78 ms, order 1,2,4,3,5, 4/5 played, 1 late; #3 arrives 121, due 118
+  60 ms buffer: first playout 98 ms, order 1,2,4,3,5, 5/5 played, 0 late; #3 arrives 121, due 138
+  RTP interarrival jitter estimator for this prefix: 3.53 ms; separate from buffer depth
+TURN · elapsed time after last caller sample at the model input
+  speculate=false, match=true: audible 580 ms, output released 530, discarded branch no
+  speculate=true, match=true: audible 375 ms, output released 325, discarded branch no
+  speculate=true, match=false: audible 580 ms, output released 530, discarded branch yes
+INTERRUPTION · caller starts at 130 ms; local detection at 145 ms
+  fence=false: stale frames sent after detection 2, last old sample 240 ms, residual 95 ms
+  A:played, B:played, C:played, D:played, E:played
+  fence=true: stale frames sent after detection 0, last old sample 160 ms, residual 15 ms
+  A:played, B:played, C:late-stale, D:flushed, E:played
+REPLY LOST · an irreversible delivery-slot reservation
+  new-key: 2 effects, result confirmed, 1 duplicates
+  same-key: 1 effects, result confirmed, 0 duplicates
+  hold: 1 effects, result unknown, 0 duplicates
+ADMISSION · 8 offered requests, 3 slots, 3 s service, 4 s queue start budget
+  bounded=false: 6/8 started on time, 0 deflected, 2 accepted late, served-only p95 wait 6000 ms
+  bounded=true: 6/8 started on time, 2 deflected, 0 accepted late, served-only p95 wait 3000 ms

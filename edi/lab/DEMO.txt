@@ -1,0 +1,39 @@
+Two wire formats, one purchase-order line:
+  X12-like: PO1*7*12*CA*4.00~
+  JSON:     {"line":"7","quantity":"12","unit":"CA","unitPrice":"4.00"}
+  Canonical values match: true
+
+Review north / buyer-amber v2 before activation: Purchase order line units must be EA.
+  Check two fixtures before review: EA should pass both guides. CA should pass v1 and be held under v2.
+Staged v2 does not change the active rule: RECORD-RULE-PASS (v1; new receipt)
+  evidence: line 7, quantity 12, unit CA, price 400 cents
+  Purchase order line units must be EA or CA. [guide line 3, SHA-256 a32210da91087580ff917f64477bee0ec59b243a792d1fff6a71d31eebf9f0a8]
+  source x12-like, unit [9, 11) = "CA" [SHA-256 e37e4ac7795581f31018ab92f9575988b47acfaae35784f864d0a8943980c483]
+  This line passes the scoped unit rule. Writes: 0.
+Activation before approval: guide: activation requires approval of the exact digest
+
+Activated v2 on the same record: HOLD-AND-ASK (v2; new receipt)
+  evidence: line 7, quantity 12, unit CA, price 400 cents
+  Purchase order line units must be EA. [guide line 3, SHA-256 0ca530b857f14f317c74938c678ea8dc39f90df94630db7fc765f1c86c24916b]
+  source x12-like, unit [9, 11) = "CA" [SHA-256 e37e4ac7795581f31018ab92f9575988b47acfaae35784f864d0a8943980c483]
+  Keep the original quantity and unit. Ask the sender for a corrected order or verified conversion facts. Writes: 0.
+Same submission retried: HOLD-AND-ASK (v2; reused)
+  evidence: line 7, quantity 12, unit CA, price 400 cents
+  Purchase order line units must be EA. [guide line 3, SHA-256 0ca530b857f14f317c74938c678ea8dc39f90df94630db7fc765f1c86c24916b]
+  source x12-like, unit [9, 11) = "CA" [SHA-256 e37e4ac7795581f31018ab92f9575988b47acfaae35784f864d0a8943980c483]
+  Keep the original quantity and unit. Ask the sender for a corrected order or verified conversion facts. Writes: 0.
+Changed content under the same submission ID: retry: prior receipt is bound to different content or guide
+Expired grant on an already recorded request: permission: no matching current grant
+Old v1 request after activation: retry: guide is not active; start a new review under the current guide
+Using north permission on south: permission: no matching current grant
+
+Same rule applied to a separate JSON submission: HOLD-AND-ASK (v2; new receipt)
+  evidence: line 7, quantity 12, unit CA, price 400 cents
+  Purchase order line units must be EA. [guide line 3, SHA-256 0ca530b857f14f317c74938c678ea8dc39f90df94630db7fc765f1c86c24916b]
+  source json, unit [36, 38) = "CA" [SHA-256 618abfb4cc5d30f8f4b126c05f91df8d193e5012fcf2e75bf4aa49fe43d5a30a]
+  Keep the original quantity and unit. Ask the sender for a corrected order or verified conversion facts. Writes: 0.
+South retained its own v1 rule: RECORD-RULE-PASS (v1; new receipt)
+  evidence: line 7, quantity 12, unit CA, price 400 cents
+  Purchase order line units must be EA or CA. [guide line 3, SHA-256 a32210da91087580ff917f64477bee0ec59b243a792d1fff6a71d31eebf9f0a8]
+  source x12-like, unit [9, 11) = "CA" [SHA-256 e37e4ac7795581f31018ab92f9575988b47acfaae35784f864d0a8943980c483]
+  This line passes the scoped unit rule. Writes: 0.

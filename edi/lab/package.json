@@ -1,0 +1,14 @@
+{
+  "name": "edi-guide-field-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0 <23"
+  },
+  "scripts": {
+    "demo": "node src/demo.ts",
+    "test": "node --test test/lab.test.ts test/contract.test.ts",
+    "before": "node --test test/legacy.test.ts"
+  }
+}

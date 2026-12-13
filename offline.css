@@ -1,0 +1,25 @@
+:root {
+  color-scheme: light;
+  background: #f4f1e8;
+  color: #1e201c;
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 1080px;
+  padding: 1rem clamp(.625rem, 3vw, 1.5rem) 3rem;
+}
+
+nav, section {
+  margin-block: 1.5rem;
+}
+
+a {
+  color: #10597a;
+}

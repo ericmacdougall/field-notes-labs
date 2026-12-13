@@ -1,0 +1,11 @@
+{
+  "name": "purchase-order-event-lab",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.18.0"},
+  "scripts": {
+    "demo": "node demo.ts",
+    "red": "node --test red-control.ts",
+    "test": "node --test events.test.ts"
+  }
+}

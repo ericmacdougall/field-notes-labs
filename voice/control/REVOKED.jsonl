@@ -1,0 +1,8 @@
+{"stage":"open-v1","pinned":"v1","generation":1,"staleAudio":0,"receiverHandoffs":0,"journalHandoff":false,"receiverFollowups":0,"journalFollowup":false,"delivered":0}
+{"stage":"publish-v2","pinned":"v1","generation":1,"staleAudio":0,"receiverHandoffs":0,"journalHandoff":false,"receiverFollowups":0,"journalFollowup":false,"delivered":0}
+{"stage":"interrupt-generation-2","pinned":"v1","generation":2,"staleAudio":0,"receiverHandoffs":0,"journalHandoff":false,"receiverFollowups":0,"journalFollowup":false,"delivered":0}
+{"stage":"late-audio-blocked","pinned":"v1","generation":2,"staleAudio":1,"receiverHandoffs":0,"journalHandoff":false,"receiverFollowups":0,"journalFollowup":false,"delivered":0}
+{"stage":"approve-two-intents","pinned":"v1","generation":2,"staleAudio":2,"receiverHandoffs":0,"journalHandoff":false,"receiverFollowups":0,"journalFollowup":false,"delivered":0}
+{"stage":"child-exited-before-receipt","pinned":"v1","generation":2,"staleAudio":2,"receiverHandoffs":1,"journalHandoff":false,"receiverFollowups":0,"journalFollowup":false,"delivered":0,"childExit":73}
+{"stage":"handoff-reconciled","pinned":"v1","generation":2,"staleAudio":2,"receiverHandoffs":1,"journalHandoff":true,"receiverFollowups":0,"journalFollowup":false,"delivered":0,"reused":true}
+{"stage":"followup-blocked","pinned":"v1","generation":2,"staleAudio":2,"receiverHandoffs":1,"journalHandoff":true,"receiverFollowups":0,"journalFollowup":false,"delivered":0}
