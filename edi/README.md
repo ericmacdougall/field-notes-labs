@@ -1,6 +1,6 @@
 # EDI evaluation and order tracing
 
-Start with the [EDI evaluation article](https://ericmacdougall.com/journal/edi-evals/). The fixtures follow one fictional purchase order from a case-versus-each mismatch through evidence review, a lost reply, and partial billing.
+Start with the [EDI evaluation article](https://ericmacdougall.com/journal/edi-evals/). Separate fictional examples cover a case-versus-each mismatch, evidence review, a lost reply and partial billing.
 
 ## Open from your checkout
 

@@ -18,4 +18,4 @@ The two demos match `DEMO.jsonl` and `REVOKED.jsonl`. The first finishes with on
 
 The desk and messaging consequences are simulated records. The replay reconstructs a local journal, with no Temporal server, media playback or remote calls. Current permission comes from the trusted scenario. The destination applies it inside its transaction for new effects. The caller can read an original receipt on an already authorized, scoped reconciliation path, which does not perform a new action. Current read authorization, provider callbacks, durable queueing, classification and cross-region operation need separate production contracts.
 
-The standalone browser embed is generated at `../widgets/control.js` by `node web/build.mjs` when used from the full source tree. Preview `web/preview.html` in that tree, or load the self-contained script with `<call-ledger></call-ledger>`.
+The standalone browser embed is generated at `../web/after-the-call/control.js` by `node web/build.mjs` when used from the full source tree. Preview `web/preview.html` in that tree, or load the self-contained script with `<call-ledger></call-ledger>`.
